@@ -1,0 +1,26 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: [ main ]
+
+jobs:
+  build-test-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v3
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Docker image
+        run: docker build -t drviki-app .
+
+      - name: Run tests (simple endpoint check)
+        run: |
+          docker run -d --name drviki-temp -p 8080:8080 drviki-app
+          sleep 5
+          curl -f http://localhost:8080/
+          docker logs drviki-temp || true
+          docker rm -f drviki-temp
